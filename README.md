@@ -1,52 +1,165 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Xeno Analytics
+Multi-tenant ecommerce analytics dashboard with Email authentication by Google sign-in, Prisma/MySQL to store ingested data from shopify, and a polished App Router UI for a powerful dashboard.
+
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/) [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/) [![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/) [![MySQL](https://img.shields.io/badge/MySQL-DB-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/) [![Railway](https://img.shields.io/badge/Railway-hosting-0B0D0E?logo=railway&logoColor=white)](https://railway.app/) [![Vercel](https://img.shields.io/badge/Vercel-hosting-000000?logo=vercel&logoColor=white)](https://vercel.com/) [![NextAuth.js](https://img.shields.io/badge/NextAuth.js-Auth-000000?logo=nextdotjs&logoColor=white)](https://next-auth.js.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/) [![Recharts](https://img.shields.io/badge/Recharts-Charting-FF6384)](https://recharts.org/)
+
+![Banner](public/banner.png)
+
+## Features
+
+- **Google OAuth** sign-in (JWT sessions)
+- Protected dashboard and APIs (NextAuth session checks)
+- Key metrics: revenue, orders, customers, inventory (with low/out-of-stock)
+- Trends with WoW/MoM deltas, returning customer rate
+- Inventory table with quick filters and search
+- Clean, responsive UI with micro sparklines
+
+## Dashboard
+
+![Dashboard](public/screenshot.png)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- MySQL database (e.g., Railway) and DATABASE_URL
+- Google OAuth client (Client ID and Secret)
+
+### 1) Install
+
+```bash
+npm install
+```
+
+### 2) Environment
+
+Create `.env` from `.env.example` (or set via your hosting provider):
+
+```env
+DATABASE_URL="mysql://user:pass@host:port/db"
+TENANT_SHOP="your-shop.myshopify.com"
+
+NEXTAUTH_SECRET="generate-a-strong-secret"
+NEXTAUTH_URL="http://localhost:3000"
+
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+```
+
+Google Console (OAuth):
+
+- Authorized redirect URI (dev): `http://localhost:3000/api/auth/callback/google`
+- Authorized JavaScript origin (dev): `http://localhost:3000`
+
+### 3) Run
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and click “Continue with Google”.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Set `NEXTAUTH_URL` to your production origin, e.g. `https://your-domain.com`
+- Add production redirect URI: `https://your-domain.com/api/auth/callback/google`
+- Configure all env vars in your hosting provider (Vercel/Railway/etc.)
 
-## Learn More
+## API Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+All metrics routes are protected—require a valid NextAuth session.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `GET /api/metrics?start=YYYY-MM-DD&end=YYYY-MM-DD&shop=<shop>`
+	- Returns totals (orders, revenue, products, customers), series, trends, insights, and low-stock counts.
+- `GET /api/metrics/products?shop=<shop>`
+	- Returns `{ id, title, inventory, threshold, lowStock, outOfStock }[]` for the tenant.
+- `GET /api/metrics/tenants`
+	- Returns tenant list for selector.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Auth endpoints (NextAuth):
 
-## Deploy on Vercel
+- `GET/POST /api/auth/*` via `app/api/auth/[...nextauth]/route.js`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Database Schema (Prisma)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Core models (simplified):
 
-## Authentication setup (Google OAuth)
+```prisma
+model Tenant {
+	id        String   @id @default(uuid())
+	name      String
+	shop      String   @unique
+	createdAt DateTime @default(now())
+	customers Customer[]
+	orders    Order[]
+	products  Product[]
+	events    Event[]
+}
 
-Set the following environment variables (e.g., in .env.local):
+model Product {
+	id                String   @id @default(uuid())
+	shopifyId         String   @unique
+	title             String
+	price             Float
+	inventory         Int      @default(0)
+	lowStockThreshold Int      @default(10)
+	tenantId          String
+	tenant            Tenant   @relation(fields: [tenantId], references: [id])
+}
 
-- GOOGLE_CLIENT_ID
-- GOOGLE_CLIENT_SECRET
-- NEXTAUTH_SECRET
-- NEXTAUTH_URL (e.g., http://localhost:3000 in development)
+model Order {
+	id         String   @id @default(uuid())
+	shopifyId  String   @unique
+	totalPrice Float
+	createdAt  DateTime @default(now())
+	tenantId   String
+	tenant     Tenant   @relation(fields: [tenantId], references: [id])
+	customerId String?
+	customer   Customer? @relation(fields: [customerId], references: [id])
 
-How to get Google credentials:
-1. Go to Google Cloud Console → Credentials → Create OAuth client ID → Web application.
-2. Authorized redirect URI: http://localhost:3000/api/auth/callback/google
-3. Copy Client ID and Client Secret into env vars.
+	@@map("orders")
+}
 
-Then start the app and click “Continue with Google” on the home page.
+model Event {
+	id        String   @id @default(uuid())
+	type      String
+	createdAt DateTime @default(now())
+	tenantId  String
+	tenant    Tenant   @relation(fields: [tenantId], references: [id])
+	@@index([type, tenantId])
+	@@index([createdAt, tenantId])
+}
+```
+
+> Note: The repo also includes standard NextAuth models (User, Account, Session, VerificationToken) which enable database sessions if we plan to switch from JWT sessions later.
+
+## Tech Stack
+
+- Next.js (App Router), React 19
+- NextAuth (Google OAuth, JWT sessions)
+- Prisma ORM + MySQL (Railway)
+- Tailwind CSS 4
+- Recharts
+
+
+## Known Limitations / Assumptions
+
+- Preview deploys: Google OAuth requires exact redirect URIs; previews may need a separate OAuth client or be disabled for login.
+- Multi-tenant selection expects existing tenants in DB.
+- Inventory thresholds default to 10 when missing.
+- Returning rate and some trends require enough historical data.
+- Cart and Checkout Abandonment caveats:
+	- Many stores don’t emit explicit `cart_abandoned` or `checkout_abandoned` events. When missing, we use a heuristic: `cart_abandoned ≈ checkout_started − orders` in the selected window.
+	- Checkout abandonment uses `checkout_abandoned` when present; otherwise it falls back to the computed `cart_abandoned` value. Rates are clamped to [0, 1].
+	- The denominator for cart-to-checkout uses distinct carts inferred from `cart_updated` events (deduped by `shopifyId`). If `shopifyId` is missing/unstable or if bots cause noisy `cart_updated` traffic, the rate can be biased.
+	- These are proxies; for production-grade accuracy, instrument explicit checkout/cart lifecycle events (or webhook-based signals) with stable identifiers and consistent firing semantics.
+
+## Author
+
+> Built by Dave Meshak J | [Portfolio](https://iamdave.vercel.app/)
+
+## License
+
+MIT License. See LICENSE file for more details.
+
