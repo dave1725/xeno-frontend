@@ -1,4 +1,6 @@
 import prisma from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/auth'
 
 function toISODate(d) {
   return new Date(d).toISOString().slice(0, 10)
@@ -6,6 +8,10 @@ function toISODate(d) {
 
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 })
+    }
     if (!process.env.DATABASE_URL) {
       return Response.json({ error: 'DATABASE_URL not configured' }, { status: 500 })
     }

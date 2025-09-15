@@ -1,7 +1,13 @@
 import prisma from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/auth'
 
 export async function GET(request) {
   try {
+    const session = await getServerSession(authOptions)
+    if (!session?.user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 })
+    }
     const { searchParams } = new URL(request.url)
     const shop = searchParams.get('shop') || process.env.TENANT_SHOP || ''
     if (!shop) return Response.json({ error: 'Missing tenant shop' }, { status: 400 })
