@@ -34,3 +34,19 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Authentication setup (Google OAuth)
+
+Set the following environment variables (e.g., in .env.local):
+
+- GOOGLE_CLIENT_ID
+- GOOGLE_CLIENT_SECRET
+- NEXTAUTH_SECRET
+- NEXTAUTH_URL (e.g., http://localhost:3000 in development)
+
+How to get Google credentials:
+1. Go to Google Cloud Console → Credentials → Create OAuth client ID → Web application.
+2. Authorized redirect URI: http://localhost:3000/api/auth/callback/google
+3. Copy Client ID and Client Secret into env vars.
+
+Then start the app and click “Continue with Google” on the home page.
