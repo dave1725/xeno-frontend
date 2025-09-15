@@ -1,4 +1,5 @@
 "use client"
+// Global navigation bar. Renders sign-in or sign-out based on session.
 import Link from 'next/link'
 import { signIn, signOut } from 'next-auth/react'
 
@@ -10,6 +11,7 @@ export default function NavBarClient({ user }) {
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-indigo-100 text-indigo-700 text-xs font-bold">XA</span>
           <span>Xeno Analytics</span>
         </Link>
+
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="text-sm text-gray-700 hover:text-gray-900">Dashboard</Link>
           {user ? (

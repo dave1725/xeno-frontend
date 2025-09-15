@@ -1,4 +1,5 @@
 "use client"
+// Dashboard UI (client) – fetches protected metrics and renders charts/cards
 import { useEffect, useMemo, useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts'
 
@@ -12,17 +13,20 @@ export default function DashboardClient() {
   const [invFilter, setInvFilter] = useState('all') // all | low | out | ok
   const [invQuery, setInvQuery] = useState('')
   const [loading, setLoading] = useState(false)
+
   const usd = useMemo(() => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }), [])
   const usdExact = useMemo(() => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }), [])
   const pctFmt = useMemo(() => new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 }), [])
   const revenueMax = useMemo(() => Math.max(0, ...((data?.series)||[]).map(d => d.revenue)), [data])
   const ordersMax = useMemo(() => Math.max(0, ...((data?.series)||[]).map(d => d.orders)), [data])
   const pieColors = ['#5C6AC4','#3BA0FF','#34D399','#F59E0B','#EF4444','#6366F1','#EC4899','#06B6D4','#10B981','#84CC16']
+  
   const hasTrendData = useMemo(() => {
     const prevOrders = data?.trends?.orders?.previous || 0
     const prevRevenue = data?.trends?.revenue?.previous || 0
     return prevOrders > 0 || prevRevenue > 0
   }, [data])
+  
   const dow = data?.insights?.ordersByDOW || []
   const newCustomersSeries = data?.insights?.newCustomersSeries || []
 
@@ -118,6 +122,7 @@ export default function DashboardClient() {
     </div>
   )
 
+  // Load main metrics + inventory for current tenant/date range
   async function load() {
     setLoading(true)
     const params = new URLSearchParams({ start, end })
@@ -183,6 +188,7 @@ export default function DashboardClient() {
         </div>
       </header>
 
+      {/* Catalog & Tenants section */}
       {data && (
         <section className="space-y-4">
           <div className="section-heading">
@@ -208,6 +214,7 @@ export default function DashboardClient() {
         </section>
       )}
 
+      {/* Key metrics section */}
       {data && (
         <section className="space-y-4">
           <div className="section-heading">
@@ -347,7 +354,8 @@ export default function DashboardClient() {
       
 
 
-      <section className="space-y-4">
+  {/* Performance charts & inventory */}
+  <section className="space-y-4">
         <div className="section-heading">
           <h2 className="text-lg font-medium">Performance</h2>
           <div className="section-divider" />
@@ -449,6 +457,7 @@ export default function DashboardClient() {
         </div>
       </section>
 
+      {/* Insights section */}
       {data && (
         <section className="space-y-4">
           <div className="section-heading">

@@ -1,3 +1,4 @@
+// Analytics metrics API (protected)
 import prisma from '@/lib/prisma'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/auth'

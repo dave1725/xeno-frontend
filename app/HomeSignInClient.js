@@ -1,4 +1,5 @@
 "use client"
+// Public landing + sign-in CTA
 import { signIn } from 'next-auth/react'
 
 export default function HomeSignInClient() {
@@ -20,6 +21,7 @@ export default function HomeSignInClient() {
               <p className="mt-4 text-base sm:text-lg text-muted max-w-prose">
                 Track revenue, orders, customers, and inventory at a glance. Actionable insights, clean visuals, no fluff.
               </p>
+              {/* CTA */}
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
@@ -30,6 +32,7 @@ export default function HomeSignInClient() {
                 </button>
                 <span className="text-xs text-muted">No setup required. Secure sign-in only.</span>
               </div>
+              {/* Quick bullets */}
               <div className="mt-8 flex gap-6 text-sm text-muted">
                 <div className="flex items-center gap-2"><Dot /> Real-time trends</div>
                 <div className="flex items-center gap-2"><Dot /> Inventory alerts</div>
@@ -37,7 +40,7 @@ export default function HomeSignInClient() {
               </div>
             </div>
             <div className="hidden lg:block">
-              {/* Lightweight Preview */}
+              {/* Lightweight Preview (static mock, no data) */}
               <div className="card">
                 <div className="flex items-center justify-between">
                   <h3 className="font-medium">Dashboard preview</h3>
@@ -75,8 +78,8 @@ export default function HomeSignInClient() {
         </div>
       </section>
 
-  {/* Features */}
-  <section id="features" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Feature icon={<ChartIcon />} title="Revenue & Orders" desc="Daily trends, WoW/MoM deltas, top customers." />
           <Feature icon={<UsersIcon />} title="Customers" desc="New vs returning, activity and cohorts." />
@@ -88,6 +91,7 @@ export default function HomeSignInClient() {
   )
 }
 
+// Small presentational KPI card used in the preview mock
 function KPI({ label, value, positive }) {
   return (
     <div className="p-3 rounded-lg bg-white shadow-sm border border-gray-200">
@@ -100,6 +104,7 @@ function KPI({ label, value, positive }) {
   )
 }
 
+// Single feature item card used in the features grid
 function Feature({ icon, title, desc }) {
   return (
     <div className="card">
@@ -114,6 +119,7 @@ function Feature({ icon, title, desc }) {
   )
 }
 
+// Google mark (SVG)
 function GoogleIcon() {
   return (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="w-5 h-5">
@@ -125,10 +131,12 @@ function GoogleIcon() {
   )
 }
 
+// Small dot bullet used in the quick list
 function Dot() {
   return <span className="inline-block w-1.5 h-1.5 rounded-full bg-gray-300" />
 }
 
+// Simple outline icons for features grid
 function ChartIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-brand">

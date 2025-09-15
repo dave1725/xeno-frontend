@@ -1,3 +1,4 @@
+// Global footer shown on all pages
 export default function Footer() {
   return (
     <footer className="border-t border-gray-200 mt-12">

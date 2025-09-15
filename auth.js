@@ -1,3 +1,4 @@
+// NextAuth configuration using Google OAuth and JWT sessions
 import NextAuth from 'next-auth'
 import GoogleProvider from 'next-auth/providers/google'
 
