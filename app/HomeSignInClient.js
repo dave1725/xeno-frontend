@@ -14,8 +14,9 @@ export default function HomeSignInClient() {
           <div className="grid lg:grid-cols-2 gap-10 items-center">
             <div>
               <h1 className="text-3xl sm:text-5xl font-semibold leading-tight">
-                Ecommerce analytics, made clear
+                Multi-tenant Shopify Data Ingestion & Insights Service
               </h1>
+              
               <p className="mt-4 text-base sm:text-lg text-muted max-w-prose">
                 Track revenue, orders, customers, and inventory at a glance. Actionable insights, clean visuals, no fluff.
               </p>
@@ -74,8 +75,8 @@ export default function HomeSignInClient() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+  {/* Features */}
+  <section id="features" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Feature icon={<ChartIcon />} title="Revenue & Orders" desc="Daily trends, WoW/MoM deltas, top customers." />
           <Feature icon={<UsersIcon />} title="Customers" desc="New vs returning, activity and cohorts." />
