@@ -161,5 +161,5 @@ model Event {
 
 ## License
 
-MIT License. See LICENSE file for more details.
+GNU General Public License. See [LICENSE](./LICENSE) for more details.
 
